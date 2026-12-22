@@ -1,0 +1,13 @@
+calving_update_freq: 0.0
+# Calving coefficient calK — defined solely as a time-varying schedule.
+calK_schedule:
+  - [1850.0, 200.0]  
+  - [2013.0, 200.0]
+calving_law: eigen_effective
+cr_max: 3000.0
+caldx: 200.0
+
+clean_strain: false
+strain_smooth_passes: 2
+
+lambda_c: 0.0

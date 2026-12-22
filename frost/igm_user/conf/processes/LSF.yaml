@@ -1,0 +1,37 @@
+level_set_update_freq: 0.0   # yr  -- how often update() advects the LSF
+tist: 0.4                    # yr  -- substep dt for CFL stability
+spat: 200.0                 # m   -- LSF grid spacing (must match state grid)
+OL: 0.0                     # m   -- water/cean level(kept for compatibility)
+reinit_freq: 1               # int -- EDT reinit every N updates (0 = never)
+
+
+
+epsilon: 0.01                # numerical diffusion (hardcoded in LSFfunction)
+mismip: 0                    # 0 / 1 / 2  -- MISMIP-style boundary handling
+apply_to_thk: true          # if true, set thk=0 wherever LSF > 0 each update
+# front_velocity_source: cxcal
+remove_ice_islands: true    # flip ice not connected to the main glacier to ocean
+                            # (removes calved fragments / ghost islands)
+synthetic_cr: null              # m/yr; if set, constant calving retreat rate on the whole front (bypasses calving law + cr_max). For validating the level-set machinery.
+synthetic_front_velocity: null  # m/yr; if set, override velocity at front (negative=retreat)
+synthetic_front_velocity_schedule: null  # piecewise-constant [[t, v], ...] schedule
+reinit_time: null               # yr; one-time front truncation/reinit trigger time
+reinit_truncate_x_km: null      # km; x-location to truncate ice at reinit_time
+synthetic_uv: null              # [u, v] m/yr; if set, replace entire (u,v) field with constants
+synthetic_uv_schedule: null     # [[t0,[u0,v0]],[t1,[u1,v1]],...]; time-varying whole-field override
+use_extension_velocity: true   # extend front velocity along LSF normals
+extvel_band_width: 400         # m; band beyond which extension is not applied
+subcell_reinit: false           # use FMM SDF reinit instead of EDT
+min_thk: 1.0                    # m; min thk assigned to newly-iced cells when apply_to_thk
+# --- Iterative PDE reinitialisation (pseudo-time). When reinit_pde=true the
+#     count-based EDT/FMM reinit above is bypassed in favour of solving
+#     phi_tau + sign(phi0)(|grad phi|-1)=0 with the Russo-Smereka sub-cell fix.
+reinit_pde: false               # use iterative pseudo-time PDE reinit
+reinit_dtau: 100.0              # m; pseudo-timestep dtau (stability: <= 0.5*spat)
+reinit_iters: 20                # number of pseudo-time iterations per reinit event
+reinit_interval: 0.0            # yr; physical interval between reinit events (0 = every LSF step)
+# --- Marine confinement: front may only move where bed is below sea level.
+#     When true, phi is forced negative (ice/land side) on cells with
+#     topg >= water_level, so the front freezes at the coastline / grounding
+#     line and there is no level-set motion above sea level.
+confine_to_marine: false
